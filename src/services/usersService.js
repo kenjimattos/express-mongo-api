@@ -10,6 +10,10 @@ class UsersService {
     return userModel.findById(id);
   }
 
+  async findByEmailWithPassword(email) {
+    return userModel.findOne({ email }).select("+password");
+  }
+
   async createUser(data) {
     const existing = await userModel.findOne({ email: data.email });
     
