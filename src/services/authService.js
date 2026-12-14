@@ -22,9 +22,8 @@ class AuthService {
     }
 
     const accessToken = jwt.sign(
-      { name: user.name, email: user.email },
-      JWT_SECRET,
-      { algorithm: "HS256" },
+      { id: user._id, name: user.name, email: user.email },
+      JWT_SECRET, {expiresIn: "24h", algorithm: "HS256" },
     );
 
     return accessToken;
