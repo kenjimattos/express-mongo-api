@@ -3,7 +3,7 @@ import UnauthorizedError from "./errors/unauthorizedError.js";
 
 const { JWT_SECRET } = process.env;
 
-export default async function (req, res, next) {
+async function authenticate (req, res, next) {
   const token = req.headers.authorization;
 
   if (!token) {
@@ -33,3 +33,5 @@ export default async function (req, res, next) {
     );
   }
 }
+
+export default authenticate;
