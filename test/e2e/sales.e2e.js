@@ -4,6 +4,7 @@ import request from "supertest";
 import app from "../../src/app.js";
 import assert from "node:assert";
 import CreateHelper from "../helpers/createHelper.js";
+import authHelper from "../helpers/authHelper.js";
 
 const create = new CreateHelper(app);
 
@@ -312,6 +313,7 @@ describe("Sales Routes", () => {
 
     await request(app)
       .get("/sales")
+      .set(authHelper)
       .expect(200)
       .expect((response) => {
         assert.ok(response.body.some((s) => s._id === sale._id));
@@ -356,6 +358,7 @@ describe("Sales Routes", () => {
 
     await request(app)
       .get(`/sales/${sale._id}`)
+      .set(authHelper)
       .expect(200)
       .expect((response) => {
         assert.strictEqual(response.body._id, String(sale._id));
@@ -369,6 +372,7 @@ describe("Sales Routes", () => {
 
     await request(app)
       .get(`/sales/${unexisting}`)
+      .set(authHelper)
       .expect(404)
       .expect((response) => {
         assert.strictEqual(response.body.type, "NOT_FOUND");
@@ -380,6 +384,7 @@ describe("Sales Routes", () => {
 
     await request(app)
       .get(`/sales/${invalid}`)
+      .set(authHelper)
       .expect(400)
       .expect((response) => {
         assert.strictEqual(response.body.type, "BAD_REQUEST");
@@ -420,6 +425,7 @@ describe("Sales Routes", () => {
 
     await request(app)
       .delete(`/sales/${sale._id}`)
+      .set(authHelper)
       .expect(201)
       .expect((response) => {
         assert.strictEqual(response.body.sale._id, String(sale._id));
@@ -429,6 +435,7 @@ describe("Sales Routes", () => {
 
     await request(app)
       .get(`/sales/${sale._id}`)
+      .set(authHelper)
       .expect(404)
       .expect((response) => {
         assert.strictEqual(response.body.type, "NOT_FOUND");
@@ -440,6 +447,7 @@ describe("Sales Routes", () => {
 
     await request(app)
       .delete(`/sales/${unexistingId}`)
+      .set(authHelper)
       .expect(404)
       .expect((response) => {
         assert.strictEqual(response.body.type, "NOT_FOUND");
@@ -451,6 +459,7 @@ describe("Sales Routes", () => {
 
     await request(app)
       .delete(`/sales/${invalidId}`)
+      .set(authHelper)
       .expect(400)
       .expect((response) => {
         assert.strictEqual(response.body.type, "BAD_REQUEST");

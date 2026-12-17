@@ -4,6 +4,7 @@ import request from "supertest";
 import app from "../../src/app.js";
 import assert from "node:assert";
 import CreateHelper from "../helpers/createHelper.js";
+import authHelper from "../helpers/authHelper.js";
 
 const create = new CreateHelper(app);
 
@@ -40,6 +41,7 @@ describe("Books Routes", () => {
   test("creating a book without an author", async () => {
     await request(app)
       .post("/books")
+      .set(authHelper)
       .send({
         title: "Spider-man",
         author: "",
@@ -61,6 +63,7 @@ describe("Books Routes", () => {
 
     await request(app)
       .post("/books")
+      .set(authHelper)
       .send({
         title: "Hellboy",
         author: author._id,
@@ -110,6 +113,7 @@ describe("Books Routes", () => {
 
     await request(app)
       .delete(`/books/${book._id}`)
+      .set(authHelper)
       .expect(201)
       .expect((response) => {
         assert.strictEqual(response.body.book.title, "Fantastic Four");
@@ -121,6 +125,7 @@ describe("Books Routes", () => {
   test("get a book by id that does not exist", async () => {
     await request(app)
       .get("/books/abcabcabcabcabcabcabc123")
+      .set(authHelper)
       .expect(404)
       .expect((response) => {
         assert.strictEqual(response.body.type, "NOT_FOUND");
