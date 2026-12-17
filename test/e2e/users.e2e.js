@@ -32,6 +32,7 @@ describe("Users Routes", () => {
   test("creating a user with empty fields", async () => {
     await request(app)
       .post("/users")
+      .set(authHelper)
       .send({
         name: "",
         email: "",
@@ -74,7 +75,7 @@ describe("Users Routes", () => {
         assert.strictEqual(response.body.user.name, "Jim Doe");
       });
 
-    await request(app).get(`/users/${user._id}`).expect(404);
+    await request(app).get(`/users/${user._id}`).set(authHelper).expect(404);
   });
 
   test("get a user by id that does not exist", async () => {
