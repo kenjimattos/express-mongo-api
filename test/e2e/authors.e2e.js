@@ -4,6 +4,7 @@ import request from "supertest";
 import app from "../../src/app.js";
 import assert from "node:assert";
 import CreateHelper from "../helpers/createHelper.js";
+import authHelper from "../helpers/authHelper.js";
 
 const create = new CreateHelper(app);
 
@@ -30,6 +31,7 @@ describe("Authors Routes", () => {
   test("creating an author with empty fields", async () => {
     await request(app)
       .post("/authors")
+      .set(authHelper)
       .send({
         name: "",
         nationality: ""
@@ -62,6 +64,7 @@ describe("Authors Routes", () => {
 
     await request(app)
       .delete(`/authors/${author._id}`)
+      .set(authHelper)
       .expect(201)
       .expect((response) => {
         assert.strictEqual(response.body.author.name, "Jim Doe");
