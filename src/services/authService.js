@@ -1,32 +1,34 @@
 import { compare } from "bcrypt";
-import UnauthorizedError from "../middlewares/errors/unauthorizedError.js";
 import jwt from "jsonwebtoken";
-
-const { JWT_SECRET } = process.env;
+import UnauthorizedError from "../middlewares/errors/unauthorizedError.js";
+import BadRequestError from "../middlewares/errors/badRequestError.js";
+import { jwtConfig } from "../config/auth.js";
 
 class AuthService {
   constructor(usersService) {
     this.usersService = usersService;
   }
   async login(email, password) {
-    const user = await this.usersService.findByEmailWithPassword(email);
-
-    if (!user) {
-      throw new UnauthorizedError("Can't authenticate: e-mail not registered");
+    if (!email || !password) {
+      throw new BadRequestError("E-mail and password are required");
     }
 
+    const user = await this.usersService.findByEmailWithPassword(email);
     const passwordMatches = await compare(password, user.password);
 
-    if (!passwordMatches) {
-      throw new UnauthorizedError("Can't authenticate: invalid password");
+    if (!user || !passwordMatches) {
+      throw new UnauthorizedError();
     }
 
-    const accessToken = jwt.sign(
+    return jwt.sign(
       { id: user._id, name: user.name, email: user.email },
-      JWT_SECRET, {expiresIn: "24h", algorithm: "HS256" },
+      jwtConfig.secret,
+      {
+        subject: user.id,
+        expiresIn: jwtConfig.expiresIn,
+        algorithm: jwtConfig.algorithm,
+      },
     );
-
-    return accessToken;
   }
 }
 
